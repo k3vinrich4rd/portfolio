@@ -1,14 +1,14 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Fundo: ondas nas cores do Java, em baixa resolução para não pesar. Sem WebGL, fica o degradê do CSS.
-(()=>{const c=$('#fundo'),g=c.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!g)return;
+addEventListener('load',()=>setTimeout(()=>{const c=$('#fundo'),g=c.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!g)return;
 const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},p=g.createProgram();
 g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
 g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision mediump float;uniform vec2 r;uniform float t;void main(){vec2 u=gl_FragCoord.xy/r.y*1.3;vec2 q=u;for(int i=1;i<4;i++){float k=float(i);q.x+=.55/k*sin(k*1.7*q.y+t+k);q.y+=.5/k*cos(k*1.5*q.x-t*.8);}
 float a=smoothstep(.45,1.,sin(q.x*1.9+q.y)),b=smoothstep(.5,1.,sin(q.y*2.1-q.x*.8+2.));vec3 f=vec3(.031,.035,.051);f+=a*vec3(.04,.19,.42)+b*(1.-a)*(1.-a)*vec3(.27,.105,.015);gl_FragColor=vec4(f,1);}`));
 g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return;g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(p,0,'a');g.vertexAttribPointer(g.getAttribLocation(p,'a'),2,g.FLOAT,false,0,0);
 const R=g.getUniformLocation(p,'r'),T=g.getUniformLocation(p,'t');let ult=0;
-const des=t=>{g.uniform1f(T,t/9000+2);g.drawArrays(g.TRIANGLES,0,3)},tam=()=>{c.width=innerWidth/4|0;c.height=innerHeight/4|0;g.viewport(0,0,c.width,c.height);g.uniform2f(R,c.width,c.height);des(ult)};
-tam();addEventListener('resize',tam);if(!calmo)requestAnimationFrame(function q(t){if(t-ult>40){ult=t;des(t)}requestAnimationFrame(q)})})();
+const des=t=>{g.uniform1f(T,t/9000+2);g.drawArrays(g.TRIANGLES,0,3)},tam=()=>{c.width=innerWidth/10|0;c.height=innerHeight/10|0;g.viewport(0,0,c.width,c.height);g.uniform2f(R,c.width,c.height);des(ult)};
+tam();addEventListener('resize',tam);if(!calmo)setTimeout(()=>requestAnimationFrame(function q(t){if(t-ult>66){ult=t;des(t)}requestAnimationFrame(q)}),1500)},600));
 // Aparição na rolagem e menu
 const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');ob.unobserve(e.target)}}),{rootMargin:'0px 0px -8%'});$$('.rev').forEach(e=>ob.observe(e));
 const links=$$('nav a'),on=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('aqui',a.hash==='#'+e.target.id))}),{rootMargin:'-45% 0px -50%'});$$('main section').forEach(s=>on.observe(s));
